@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المِرقاب | Al Mirqab</title>
+<meta name="description" content="Al Mirqab: GeoAI mapping of UAE wadis and flood paths from Sentinel-2, Copernicus DEM and RF-DETR.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ Top bar ============ -->
+<header class="topbar" id="top">
+  <a class="brand" href="#overview" aria-label="Al Mirqab">
+    <img src="assets/logo.svg" alt="" width="40" height="40">
+    <span class="brand-text"><b>المِرقاب</b><small>AL MIRQAB</small></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#overview" data-i18n="nav.overview"></a>
+    <a href="#map" data-i18n="nav.map"></a>
+    <a href="#results" data-i18n="nav.results"></a>
+    <a href="#uae" data-i18n="nav.uae"></a>
+    <a href="#method" data-i18n="nav.method"></a>
+    <a href="#worlds" data-i18n="nav.worlds"></a>
+  </nav>
+  <div class="top-actions">
+    <button class="lang" id="langBtn" type="button" aria-label="Language"></button>
+    <button class="btn btn-glow" type="button" data-open-ghaith><i data-lucide="message-circle"></i><span data-i18n="ask_ghaith"></span></button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+
+<main>
+<!-- ============ Hero ============ -->
+<section class="hero" id="overview">
+  <div class="hero-map" id="heroMap" aria-hidden="true"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="kicker"><span class="pulse"></span><span data-i18n="hero_kicker"></span></p>
+      <h1><span data-i18n="hero_title_1"></span> <em data-i18n="hero_title_2"></em></h1>
+      <p class="lead" data-i18n="hero_text"></p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#map"><i data-lucide="map"></i><span data-i18n="hero_cta_map"></span></a>
+        <a class="btn btn-ghost" href="#results"><i data-lucide="activity"></i><span data-i18n="hero_cta_results"></span></a>
+      </div>
+      <p class="badge mono" data-i18n="hero_badge"></p>
+    </div>
+    <aside class="hero-hud" aria-label="Fujairah">
+      <div class="hud-head mono"><span class="pulse"></span><span data-i18n="live_label"></span> · FUJAIRAH · 25.33°N 56.22°E</div>
+      <svg class="hud-radar" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" class="r1"/><circle cx="100" cy="100" r="62" class="r1"/><circle cx="100" cy="100" r="32" class="r1"/>
+        <line x1="100" y1="8" x2="100" y2="192" class="r1"/><line x1="8" y1="100" x2="192" y2="100" class="r1"/>
+        <g class="sweep"><path d="M100 100 L100 8 A92 92 0 0 1 165 35 Z"/></g>
+        <circle cx="128" cy="70" r="3" class="blip"/><circle cx="72" cy="126" r="3" class="blip b2"/><circle cx="140" cy="132" r="3" class="blip b3"/>
+      </svg>
+      <div class="hud-rows mono" id="hudRows"></div>
+    </aside>
+  </div>
+  <div class="kpi-band" id="kpiBand"></div>
+</section>
+
+<!-- ============ Map workspace ============ -->
+<section class="workspace" id="map">
+  <div class="ws-head">
+    <p class="kicker" data-i18n="map_kicker"></p>
+    <h2 data-i18n="map_title"></h2>
+  </div>
+  <div class="ws-body">
+    <aside class="panel" id="panel">
+      <div class="panel-block">
+        <h3><i data-lucide="layers"></i><span data-i18n="layers"></span></h3>
+        <label class="tgl"><input type="checkbox" data-layer="ai" checked><span class="sw"></span><span data-i18n="lyr_ai"></span><em class="tag" data-missing="ai"></em></label>
+        <div class="slider-row" id="confRow">
+          <span data-i18n="conf_filter"></span>
+          <input type="range" id="confSlider" min="0.2" max="0.9" step="0.05" value="0.3">
+          <b class="mono" id="confVal">0.30</b>
+        </div>
+        <label class="tgl"><input type="checkbox" data-layer="fuj" checked><span class="sw"></span><span data-i18n="lyr_fuj"></span></label>
+        <label class="tgl"><input type="checkbox" data-layer="uae" checked><span class="sw"></span><span data-i18n="lyr_uae"></span><em class="tag" data-missing="uae"></em></label>
+        <label class="tgl"><input type="checkbox" data-layer="s2"><span class="sw"></span><span data-i18n="lyr_s2"></span><em class="tag" data-missing="s2"></em></label>
+        <label class="tgl"><input type="checkbox" data-layer="borders" checked><span class="sw"></span><span data-i18n="lyr_borders"></span></label>
+        <label class="tgl"><input type="checkbox" data-layer="terrain3d"><span class="sw"></span><span data-i18n="lyr_3d"></span></label>
+      </div>
+      <div class="panel-block">
+        <h3><i data-lucide="globe-2"></i><span data-i18n="basemap"></span></h3>
+        <div class="seg" id="baseSeg">
+          <button type="button" data-base="sat" class="on" data-i18n="base_sat"></button>
+          <button type="button" data-base="dark" data-i18n="base_dark"></button>
+        </div>
+      </div>
+      <div class="panel-block">
+        <h3><i data-lucide="navigation"></i><span data-i18n="jump"></span></h3>
+        <div class="chips" id="jumpChips"></div>
+      </div>
+      <div class="panel-block legend">
+        <h3><i data-lucide="info"></i><span data-i18n="legend"></span></h3>
+        <div class="lg"><i class="sw-ai"></i><span data-i18n="lg_ai"></span></div>
+        <div class="lg-scale mono"><span>0.2</span><span>0.6</span><span>1.0</span></div>
+        <div class="lg"><i class="sw-terrain"></i><span data-i18n="lg_terrain"></span></div>
+        <div class="lg"><i class="sw-border"></i><span data-i18n="lg_border"></span></div>
+      </div>
+    </aside>
+    <div class="map-wrap">
+      <div id="map-canvas"></div>
+      <div class="map-coords mono" id="coords">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Results ============ -->
+<section class="paper" id="results">
+  <div class="wrap">
+    <p class="kicker dark" data-i18n="results_kicker"></p>
+    <h2 data-i18n="results_title"></h2>
+    <p class="sub" data-i18n="results_text"></p>
+    <div class="results-grid">
+      <figure class="chart-card" id="metricChart"></figure>
+      <div class="conf-card">
+        <h3><i data-lucide="gauge"></i><span data-i18n="conf_title"></span></h3>
+        <p data-i18n="conf_text"></p>
+        <div id="confHist"></div>
+      </div>
+    </div>
+    <div class="findings">
+      <h3 data-i18n="findings_title"></h3>
+      <ol id="findings"></ol>
+      <p class="honest"><i data-lucide="flask-conical"></i><span data-i18n="honest"></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UAE ============ -->
+<section class="paper alt" id="uae">
+  <div class="wrap split">
+    <div>
+      <p class="kicker dark" data-i18n="uae_kicker"></p>
+      <h2 data-i18n="uae_title"></h2>
+      <p class="sub" data-i18n="uae_text"></p>
+    </div>
+    <div id="uaeBars" class="uae-bars"></div>
+  </div>
+</section>
+
+<!-- ============ Method ============ -->
+<section class="deep" id="method">
+  <div class="wrap">
+    <p class="kicker" data-i18n="method_kicker"></p>
+    <h2 data-i18n="method_title"></h2>
+    <ol class="pipeline" id="pipeline"></ol>
+    <h3 class="h3" data-i18n="who_title"></h3>
+    <div class="who" id="who"></div>
+    <h3 class="h3" data-i18n="data_title"></h3>
+    <dl class="data-table" id="dataTable"></dl>
+  </div>
+</section>
+
+<!-- ============ Worlds ============ -->
+<section class="deep space" id="worlds">
+  <div class="wrap">
+    <p class="kicker" data-i18n="worlds_kicker"></p>
+    <h2 data-i18n="worlds_title"></h2>
+    <p class="sub light" data-i18n="worlds_text"></p>
+    <div class="orbit" id="orbit"></div>
+  </div>
+</section>
+
+<section class="safety"><div class="wrap"><i data-lucide="shield-alert"></i><p data-i18n="safety"></p></div></section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot">
+    <div class="brand"><img src="assets/logo.svg" alt="" width="34" height="34"><span class="brand-text"><b>المِرقاب</b><small>AL MIRQAB</small></span></div>
+    <p data-i18n="footer_team"></p>
+    <p data-i18n="footer_event"></p>
+  </div>
+</footer>
+
+<!-- ============ Ghaith ============ -->
+<button class="g-fab" id="gFab" type="button" data-open-ghaith aria-label="Ghaith">
+  <span class="g-face"><img src="assets/ghaith-face.svg" alt=""></span>
+  <span class="g-fab-label" data-i18n="ask_ghaith"></span>
+</button>
+<div class="g-panel" id="gPanel" role="dialog" aria-modal="false" aria-labelledby="gName" hidden>
+  <div class="g-head">
+    <span class="g-face sm"><img src="assets/ghaith-face.svg" alt=""></span>
+    <div class="g-title"><b id="gName" data-i18n="g_name"></b><small><span class="g-status" id="gStatus"></span></small></div>
+    <button type="button" class="icon-btn" id="gMin" data-i18n-title="g_minimize"><i data-lucide="minus"></i></button>
+    <button type="button" class="icon-btn" id="gClose" data-i18n-title="g_close"><i data-lucide="x"></i></button>
+  </div>
+  <div class="g-body" id="gBody" aria-live="polite"></div>
+  <div class="g-suggest" id="gSuggest"></div>
+  <form class="g-input" id="gForm">
+    <textarea id="gText" rows="1" maxlength="600"></textarea>
+    <button type="submit" class="g-send" data-i18n-title="g_send"><i data-lucide="send-horizontal"></i></button>
+  </form>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ghaith.js"></script>
+</body>
+</html>

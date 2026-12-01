@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Al Mirqab">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123049"/><stop offset="1" stop-color="#0A1A28"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="116" height="116" rx="30" fill="url(#g)"/>
+  <path d="M30 30 A42 42 0 0 1 90 30" fill="none" stroke="#38C6D4" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+  <path d="M38 37 A31 31 0 0 1 82 37" fill="none" stroke="#38C6D4" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+  <circle cx="60" cy="40" r="2.6" fill="#7EEAF2"/>
+  <g transform="translate(0 6)">
+    <polygon points="41,42 44,35 47,42" fill="#F3EADB"/><polygon points="49,42 52,35 55,42" fill="#F3EADB"/>
+    <polygon points="57,42 60,34 63,42" fill="#F3EADB"/><polygon points="65,42 68,35 71,42" fill="#F3EADB"/>
+    <polygon points="73,42 76,35 79,42" fill="#F3EADB"/>
+    <rect x="39" y="42" width="42" height="6" rx="1.5" fill="#F3EADB"/>
+    <path d="M43 48 H77 L81 96 H39 Z" fill="#F3EADB"/>
+    <path d="M60 48 H77 L81 96 H60 Z" fill="#DCCBB3"/>
+    <rect x="57.5" y="57" width="5" height="12" rx="2.5" fill="#0E2335"/>
+    <rect x="57.5" y="76" width="5" height="10" rx="2.5" fill="#0E2335"/>
+  </g>
+  <rect x="30" y="102" width="60" height="3.5" rx="1.75" fill="#38C6D4"/>
+</svg>

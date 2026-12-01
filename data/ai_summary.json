@@ -1,0 +1,14 @@
+{
+ "tiles_analysed": 218,
+ "detections": 521,
+ "conf_mean": 0.47,
+ "conf_hist": {
+  "0.2-0.4": 275,
+  "0.4-0.6": 91,
+  "0.6-0.8": 66,
+  "0.8-1.0": 89
+ },
+ "area_ha_total": 2720.4,
+ "model": "RF-DETR-Seg Small v1",
+ "threshold_min": 0.2
+}
